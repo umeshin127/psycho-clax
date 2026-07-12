@@ -25,4 +25,13 @@ describe('createDefaultPlay', () => {
       expect(state.position.y).toBeLessThanOrEqual(1);
     }
   });
+
+  it('does not place two initial players at the exact same coordinate', () => {
+    const play = createDefaultPlay();
+    const positions = (play.steps[0]?.playerStates ?? []).map(
+      (state) => `${state.position.x}:${state.position.y}`,
+    );
+
+    expect(new Set(positions).size).toBe(20);
+  });
 });

@@ -21,4 +21,32 @@ export const FIELD_RENDER_CONFIG = {
     referenceDivisor: 330,
     goalMultiplier: 1.35,
   },
+  players: {
+    home: {
+      fill: '#f6c453',
+      stroke: '#17231c',
+      text: '#17231c',
+      strokeWidthPx: 3,
+      dash: [] as number[],
+    },
+    away: {
+      fill: '#68b8ff',
+      stroke: '#f3f7f4',
+      text: '#102334',
+      strokeWidthPx: 3,
+      dash: [5, 3] as number[],
+    },
+    shadowColor: '#07110c',
+    shadowBlurPx: 5,
+    shadowOpacity: 0.45,
+  },
+  ball: {
+    fill: '#ff8a3d',
+    stroke: '#fff7e8',
+    strokeWidthPx: 2,
+    carrierHalo: '#ff9f54',
+    shadowColor: '#34170a',
+    shadowBlurPx: 4,
+    shadowOpacity: 0.55,
+  },
 } as const;

@@ -24,7 +24,7 @@ export const UI_TEXT = {
   },
   board: {
     currentPlay: '現在のプレー',
-    summary: (viewName: string) => viewName,
+    summary: (viewName: string, playerCount: number) => `${viewName}・選手${playerCount}人`,
   },
   field: {
     viewControlLabel: 'コートの表示範囲',
@@ -38,7 +38,8 @@ export const UI_TEXT = {
       'offense-half': 'オフェンス側・右方向へ攻撃',
       'defense-half': 'ディフェンス側・自陣ゴールは左側',
     },
-    stageAriaLabel: (viewName: string) => `男子10人制フィールドラクロスコート・${viewName}`,
+    stageAriaLabel: (viewName: string, playerCount: number) =>
+      `男子10人制フィールドラクロスコート・${viewName}・選手${playerCount}人`,
   },
   steps: {
     sequence: 'プレー進行',

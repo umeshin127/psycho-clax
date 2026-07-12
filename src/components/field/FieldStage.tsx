@@ -7,12 +7,15 @@ import {
   type StageSize,
   type ViewportPadding,
 } from '../../domain/field/fieldViewport';
-import type { FieldView } from '../../domain/types';
+import type { FieldView, PlayStep, Player } from '../../domain/types';
 import { FieldRenderer } from './FieldRenderer';
 import { FIELD_RENDER_CONFIG } from './fieldRenderConfig';
+import { PlayerLayer } from './PlayerLayer';
 
 interface FieldStageProps {
   view: FieldView;
+  players: readonly Player[];
+  step: PlayStep | undefined;
 }
 
 const INITIAL_STAGE_SIZE: StageSize = { width: 960, height: 520 };
@@ -26,7 +29,7 @@ function getViewportPadding(width: number): ViewportPadding {
   return { top: value, right: value, bottom: value, left: value };
 }
 
-export function FieldStage({ view }: FieldStageProps) {
+export function FieldStage({ view, players, step }: FieldStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<StageSize>(INITIAL_STAGE_SIZE);
 
@@ -56,10 +59,11 @@ export function FieldStage({ view }: FieldStageProps) {
       className="field-stage"
       ref={containerRef}
       role="img"
-      aria-label={UI_TEXT.field.stageAriaLabel(UI_TEXT.field.views[view])}
+      aria-label={UI_TEXT.field.stageAriaLabel(UI_TEXT.field.views[view], players.length)}
     >
       <Stage width={size.width} height={size.height}>
         <FieldRenderer viewport={viewport} />
+        <PlayerLayer players={players} step={step} viewport={viewport} />
       </Stage>
     </div>
   );

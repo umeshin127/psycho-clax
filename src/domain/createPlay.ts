@@ -29,11 +29,31 @@ const ROLE_LABELS: Record<InitialPosition, string> = {
   attack: 'A',
 };
 
-const ROLE_X: Record<InitialPosition, number> = {
-  goalkeeper: 0.08,
-  defense: 0.24,
-  midfield: 0.42,
-  attack: 0.6,
+const INITIAL_POSITIONS: Record<TeamId, readonly NormalizedPoint[]> = {
+  home: [
+    { x: 0.08, y: 0.5 },
+    { x: 0.23, y: 0.25 },
+    { x: 0.23, y: 0.5 },
+    { x: 0.23, y: 0.75 },
+    { x: 0.43, y: 0.2 },
+    { x: 0.43, y: 0.47 },
+    { x: 0.43, y: 0.74 },
+    { x: 0.6, y: 0.29 },
+    { x: 0.6, y: 0.56 },
+    { x: 0.6, y: 0.83 },
+  ],
+  away: [
+    { x: 0.92, y: 0.5 },
+    { x: 0.77, y: 0.17 },
+    { x: 0.77, y: 0.44 },
+    { x: 0.77, y: 0.71 },
+    { x: 0.57, y: 0.26 },
+    { x: 0.57, y: 0.53 },
+    { x: 0.57, y: 0.8 },
+    { x: 0.4, y: 0.25 },
+    { x: 0.4, y: 0.5 },
+    { x: 0.4, y: 0.75 },
+  ],
 };
 
 function createId(prefix: string): string {
@@ -55,16 +75,7 @@ function createTeam(teamId: TeamId): Player[] {
 }
 
 function initialPosition(player: Player, indexWithinTeam: number): NormalizedPoint {
-  const role = FORMATION[indexWithinTeam] ?? 'midfield';
-  const rolePeersBefore = FORMATION.slice(0, indexWithinTeam).filter((item) => item === role).length;
-  const roleCount = FORMATION.filter((item) => item === role).length;
-  const y = (rolePeersBefore + 1) / (roleCount + 1);
-  const homeX = ROLE_X[role];
-
-  return {
-    x: player.teamId === 'home' ? homeX : 1 - homeX,
-    y,
-  };
+  return INITIAL_POSITIONS[player.teamId][indexWithinTeam] ?? { x: 0.5, y: 0.5 };
 }
 
 export function createDefaultPlay(now = new Date()): Play {

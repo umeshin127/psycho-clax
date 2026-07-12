@@ -61,12 +61,12 @@ export function AppShell() {
             </div>
             <div className="board-heading-meta">
               <p className="board-meta">
-                {UI_TEXT.board.summary(UI_TEXT.field.views[fieldView])}
+                {UI_TEXT.board.summary(UI_TEXT.field.views[fieldView], play.players.length)}
               </p>
               <p className="field-direction">{UI_TEXT.field.direction[fieldView]}</p>
             </div>
           </div>
-          <FieldStage view={fieldView} />
+          <FieldStage view={fieldView} players={play.players} step={play.steps[0]} />
         </section>
 
         <aside className="steps-panel" aria-labelledby="steps-title">
