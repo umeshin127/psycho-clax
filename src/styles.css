@@ -95,15 +95,6 @@ h2 {
   gap: 0.7rem;
 }
 
-.status-pill {
-  border-radius: 999px;
-  padding: 0.35rem 0.65rem;
-  color: #f7d77f;
-  background: #3a3523;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
 .toolbar {
   gap: 0.45rem;
   min-height: 3.7rem;
@@ -115,6 +106,34 @@ h2 {
 
 .toolbar button {
   flex: 0 0 auto;
+}
+
+.field-view-controls {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.2rem;
+  border: 1px solid #40594b;
+  border-radius: 9px;
+  padding: 0.2rem;
+  background: #122119;
+}
+
+.field-view-controls button {
+  border-color: transparent;
+  padding: 0.46rem 0.72rem;
+  color: #b9cabd;
+  background: transparent;
+  font-size: 0.82rem;
+}
+
+.field-view-controls button:hover:not(:disabled) {
+  border-color: #597565;
+}
+
+.field-view-controls .field-view-active {
+  border-color: #d8ad43;
+  color: #182119;
+  background: #f6c453;
 }
 
 .tool-active {
@@ -157,7 +176,7 @@ h2 {
 
 .board-panel {
   display: grid;
-  grid-template-rows: auto minmax(300px, 1fr);
+  grid-template-rows: auto minmax(360px, 1fr);
   overflow: hidden;
 }
 
@@ -173,9 +192,15 @@ h2 {
   min-width: 0;
 }
 
-.panel-heading h2,
-.phase-note p {
+.panel-heading h2 {
   overflow-wrap: anywhere;
+}
+
+.board-heading-meta {
+  display: grid;
+  justify-items: end;
+  gap: 0.28rem;
+  text-align: right;
 }
 
 .board-meta {
@@ -183,13 +208,22 @@ h2 {
   font-size: 0.82rem;
 }
 
+.field-direction {
+  color: #f6cf68;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
 .field-stage {
-  min-height: 300px;
-  display: grid;
-  align-content: center;
+  min-width: 0;
+  min-height: 360px;
   overflow: hidden;
-  padding: 1rem;
   background: #111c17;
+}
+
+.field-stage canvas {
+  display: block;
 }
 
 .steps-panel {
@@ -234,34 +268,17 @@ h2 {
   box-shadow: inset 3px 0 #f6c453;
 }
 
-.phase-note {
-  margin: auto 0.8rem 0.8rem;
-  border-radius: 8px;
-  padding: 0.85rem;
-  color: #bed0c3;
-  background: #14231b;
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
-.phase-note strong {
-  display: block;
-  margin-bottom: 0.25rem;
-  color: #eef4ef;
-}
-
 @media (max-width: 780px) {
-  .status-pill,
-  .board-meta {
-    display: none;
-  }
-
   .workspace {
     grid-template-columns: 1fr;
   }
 
   .steps-panel {
     min-height: 200px;
+  }
+
+  .toolbar-spacer {
+    min-width: 0.25rem;
   }
 }
 
@@ -277,7 +294,24 @@ h2 {
     display: none;
   }
 
+  .board-panel {
+    grid-template-rows: auto minmax(300px, 54vh);
+  }
+
   .field-stage {
-    padding: 0.5rem;
+    min-height: 300px;
+  }
+
+  .panel-heading {
+    align-items: flex-start;
+  }
+
+  .board-heading-meta {
+    max-width: 52%;
+  }
+
+  .field-view-controls button {
+    padding-inline: 0.58rem;
+    font-size: 0.76rem;
   }
 }

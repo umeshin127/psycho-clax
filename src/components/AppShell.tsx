@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { PRODUCT } from '../config/product';
 import { UI_TEXT } from '../config/uiText';
 import { createDefaultPlay } from '../domain/createPlay';
+import type { FieldView } from '../domain/types';
 import { useBoardUiStore, type BoardTool } from '../store/useBoardUiStore';
-import { TacticalField } from './TacticalField';
+import { FieldStage } from './field/FieldStage';
+import { FieldViewControls } from './field/FieldViewControls';
 
 const TOOLS: readonly { id: BoardTool; label: string }[] = [
   { id: 'select', label: UI_TEXT.toolbar.tools.select },
@@ -13,6 +15,7 @@ const TOOLS: readonly { id: BoardTool; label: string }[] = [
 
 export function AppShell() {
   const play = useMemo(() => createDefaultPlay(), []);
+  const [fieldView, setFieldView] = useState<FieldView>(play.fieldView);
   const activeTool = useBoardUiStore((state) => state.activeTool);
   const setActiveTool = useBoardUiStore((state) => state.setActiveTool);
 
@@ -24,7 +27,6 @@ export function AppShell() {
           <h1>{PRODUCT.displayName}</h1>
         </div>
         <div className="header-actions">
-          <span className="status-pill">{UI_TEXT.header.foundationPreview}</span>
           <button type="button" disabled title={UI_TEXT.header.unavailable}>
             {UI_TEXT.header.present}
           </button>
@@ -47,7 +49,7 @@ export function AppShell() {
         <button type="button" disabled>{UI_TEXT.toolbar.undo}</button>
         <button type="button" disabled>{UI_TEXT.toolbar.redo}</button>
         <span className="toolbar-spacer" />
-        <button type="button" disabled>{UI_TEXT.toolbar.fullField}</button>
+        <FieldViewControls value={fieldView} onChange={setFieldView} />
       </nav>
 
       <main className="workspace">
@@ -57,9 +59,14 @@ export function AppShell() {
               <p className="eyebrow">{UI_TEXT.board.currentPlay}</p>
               <h2 id="play-title">{play.title}</h2>
             </div>
-            <p className="board-meta">{UI_TEXT.board.summary(play.players.length)}</p>
+            <div className="board-heading-meta">
+              <p className="board-meta">
+                {UI_TEXT.board.summary(UI_TEXT.field.views[fieldView])}
+              </p>
+              <p className="field-direction">{UI_TEXT.field.direction[fieldView]}</p>
+            </div>
           </div>
-          <TacticalField play={play} />
+          <FieldStage view={fieldView} />
         </section>
 
         <aside className="steps-panel" aria-labelledby="steps-title">
@@ -81,10 +88,6 @@ export function AppShell() {
               </li>
             ))}
           </ol>
-          <div className="phase-note">
-            <strong>{UI_TEXT.foundation.heading}</strong>
-            <p>{UI_TEXT.foundation.description}</p>
-          </div>
         </aside>
       </main>
     </div>

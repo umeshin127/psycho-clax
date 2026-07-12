@@ -8,7 +8,6 @@ export const UI_TEXT = {
     tagline: '男子10人制フィールドラクロス 戦術ボード',
   },
   header: {
-    foundationPreview: '基盤プレビュー',
     present: 'プレゼン',
     unavailable: '今後の開発フェーズで利用可能になります',
   },
@@ -25,18 +24,27 @@ export const UI_TEXT = {
   },
   board: {
     currentPlay: '現在のプレー',
-    fieldPreviewAriaLabel: '戦術フィールドのプレビュー',
-    summary: (playerCount: number) => `選手${playerCount}人・フルフィールド`,
+    summary: (viewName: string) => viewName,
+  },
+  field: {
+    viewControlLabel: 'コートの表示範囲',
+    views: {
+      full: 'フルフィールド',
+      'offense-half': 'オフェンスハーフ',
+      'defense-half': 'ディフェンスハーフ',
+    },
+    direction: {
+      full: 'ホームは左から右へ攻撃',
+      'offense-half': 'オフェンス側・右方向へ攻撃',
+      'defense-half': 'ディフェンス側・自陣ゴールは左側',
+    },
+    stageAriaLabel: (viewName: string) => `男子10人制フィールドラクロスコート・${viewName}`,
   },
   steps: {
     sequence: 'プレー進行',
     heading: 'ステップ',
     addAriaLabel: 'ステップを追加',
     duration: (durationMs: number) => `${durationMs}ミリ秒`,
-  },
-  foundation: {
-    heading: '基盤構築フェーズ',
-    description: '編集・描画・再生・保存の操作画面は、次の開発フェーズで追加します。',
   },
   defaults: {
     playTitle: '名称未設定のプレー',
