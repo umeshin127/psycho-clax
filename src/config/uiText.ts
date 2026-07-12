@@ -47,6 +47,27 @@ export const UI_TEXT = {
     addAriaLabel: 'ステップを追加',
     duration: (durationMs: number) => `${durationMs}ミリ秒`,
   },
+  inspector: {
+    eyebrow: '選択中',
+    heading: '選手情報',
+    name: '選手名',
+    number: '背番号',
+    position: 'ポジション',
+    giveBall: 'ボールを持たせる',
+    removeBall: 'ボールを外す',
+    commitHelp: 'Enterまたはフォーカス移動で確定、Escapeで取り消します。',
+    errors: {
+      'name-required': '選手名を入力してください。',
+      'name-too-long': '選手名が長すぎます。',
+      'number-invalid': '背番号は0〜99の整数で入力してください。',
+      'position-required': 'ポジションを入力してください。',
+      'position-too-long': 'ポジション表記が長すぎます。',
+    },
+  },
+  persistence: {
+    saved: '自動保存済み',
+    loadingErrorPrefix: '保存データを復元できませんでした。',
+  },
   defaults: {
     playTitle: '名称未設定のプレー',
     setupStepName: '初期配置',

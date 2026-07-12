@@ -49,4 +49,14 @@ export const FIELD_RENDER_CONFIG = {
     shadowBlurPx: 4,
     shadowOpacity: 0.55,
   },
+  selection: {
+    stroke: '#ffffff',
+    innerStroke: '#15231b',
+    outerOffsetPx: 7,
+    innerOffsetPx: 4,
+    strokeWidthPx: 3,
+    shadowColor: '#ffffff',
+    shadowBlurPx: 8,
+    shadowOpacity: 0.55,
+  },
 } as const;

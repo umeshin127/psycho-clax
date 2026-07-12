@@ -1,4 +1,5 @@
 import { CURRENT_SCHEMA_VERSION, type Play } from '../domain/types';
+import { createDefaultPlay } from '../domain/createPlay';
 import { UI_TEXT } from '../config/uiText';
 
 export const DEFAULT_PLAY_STORAGE_KEY = 'psycho-clax.active-play.v1';
@@ -12,18 +13,130 @@ export type SavePlayResult =
   | { status: 'success' }
   | { status: 'error'; message: string };
 
+export interface RestorePlayResult {
+  play: Play;
+  recoveredFromStorage: boolean;
+  error: string | null;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function hasSupportedDocumentRoot(value: unknown): value is Play {
+function isNormalizedPoint(value: unknown): boolean {
   return (
     isRecord(value) &&
-    value.schemaVersion === CURRENT_SCHEMA_VERSION &&
+    typeof value.x === 'number' &&
+    Number.isFinite(value.x) &&
+    value.x >= 0 &&
+    value.x <= 1 &&
+    typeof value.y === 'number' &&
+    Number.isFinite(value.y) &&
+    value.y >= 0 &&
+    value.y <= 1
+  );
+}
+
+function isPlayer(value: unknown): boolean {
+  return (
+    isRecord(value) &&
     typeof value.id === 'string' &&
-    typeof value.title === 'string' &&
-    Array.isArray(value.players) &&
-    Array.isArray(value.steps)
+    (value.teamId === 'home' || value.teamId === 'away') &&
+    typeof value.name === 'string' &&
+    typeof value.number === 'string' &&
+    typeof value.positionLabel === 'string'
+  );
+}
+
+function isPlayerState(value: unknown, playerIds: ReadonlySet<string>): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.playerId === 'string' &&
+    playerIds.has(value.playerId) &&
+    typeof value.visible === 'boolean' &&
+    isNormalizedPoint(value.position)
+  );
+}
+
+function isBallState(
+  value: unknown,
+  playerIds: ReadonlySet<string>,
+  visiblePlayerIds: ReadonlySet<string>,
+): boolean {
+  if (!isRecord(value)) return false;
+  if (value.kind === 'free') return isNormalizedPoint(value.position);
+  return (
+    value.kind === 'possessed' &&
+    typeof value.playerId === 'string' &&
+    playerIds.has(value.playerId) &&
+    visiblePlayerIds.has(value.playerId)
+  );
+}
+
+function isPlayStep(value: unknown, playerIds: ReadonlySet<string>): boolean {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    typeof value.name !== 'string' ||
+    typeof value.description !== 'string' ||
+    typeof value.transitionDurationMs !== 'number' ||
+    !Number.isFinite(value.transitionDurationMs) ||
+    value.transitionDurationMs < 0 ||
+    !Array.isArray(value.playerStates) ||
+    !Array.isArray(value.drawings) ||
+    !value.playerStates.every((state) => isPlayerState(state, playerIds))
+  ) {
+    return false;
+  }
+  const stateIds = value.playerStates.map((state) =>
+    isRecord(state) && typeof state.playerId === 'string' ? state.playerId : '',
+  );
+  if (new Set(stateIds).size !== stateIds.length) return false;
+  const visiblePlayerIds = new Set(
+    value.playerStates.flatMap((state) =>
+      isRecord(state) && state.visible === true && typeof state.playerId === 'string'
+        ? [state.playerId]
+        : [],
+    ),
+  );
+  return isBallState(value.ball, playerIds, visiblePlayerIds);
+}
+
+function hasSupportedDocumentRoot(value: unknown): value is Play {
+  if (
+    !isRecord(value) ||
+    value.schemaVersion !== CURRENT_SCHEMA_VERSION ||
+    typeof value.id !== 'string' ||
+    typeof value.title !== 'string' ||
+    typeof value.createdAt !== 'string' ||
+    typeof value.updatedAt !== 'string' ||
+    !(
+      value.fieldView === 'full' ||
+      value.fieldView === 'offense-half' ||
+      value.fieldView === 'defense-half'
+    ) ||
+    !isRecord(value.playback) ||
+    typeof value.playback.speed !== 'number' ||
+    !Number.isFinite(value.playback.speed) ||
+    typeof value.playback.loop !== 'boolean' ||
+    !Array.isArray(value.players) ||
+    value.players.length === 0 ||
+    !value.players.every(isPlayer) ||
+    !Array.isArray(value.steps) ||
+    value.steps.length === 0
+  ) {
+    return false;
+  }
+  const playerIds = value.players.map((player) =>
+    isRecord(player) && typeof player.id === 'string' ? player.id : '',
+  );
+  if (new Set(playerIds).size !== playerIds.length) return false;
+  const playerIdSet = new Set(playerIds);
+  return (
+    value.steps.every((step) => isPlayStep(step, playerIdSet)) &&
+    new Set(
+      value.steps.map((step) => (isRecord(step) && typeof step.id === 'string' ? step.id : '')),
+    ).size === value.steps.length
   );
 }
 
@@ -68,4 +181,16 @@ export function savePlay(
   } catch {
     return { status: 'error', message: UI_TEXT.storageErrors.write };
   }
+}
+
+export function restorePlay(storage: Storage): RestorePlayResult {
+  const result = loadPlay(storage);
+  if (result.status === 'success') {
+    return { play: result.play, recoveredFromStorage: true, error: null };
+  }
+  return {
+    play: createDefaultPlay(),
+    recoveredFromStorage: false,
+    error: result.status === 'error' ? result.message : null,
+  };
 }

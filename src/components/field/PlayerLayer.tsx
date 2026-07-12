@@ -1,6 +1,12 @@
 import { Group, Layer } from 'react-konva';
-import { normalizedToStage, type FieldViewport } from '../../domain/field/fieldViewport';
+import {
+  normalizedToStage,
+  stageToNormalized,
+  type FieldViewport,
+  type StagePoint,
+} from '../../domain/field/fieldViewport';
 import type { PlayStep, Player } from '../../domain/types';
+import type { BoardTool } from '../../store/useBoardUiStore';
 import { BallMarker } from './BallMarker';
 import { PlayerMarker } from './PlayerMarker';
 import {
@@ -13,9 +19,21 @@ interface PlayerLayerProps {
   players: readonly Player[];
   step: PlayStep | undefined;
   viewport: FieldViewport;
+  activeTool: BoardTool;
+  selectedPlayerId: string | null;
+  onSelectPlayer: (playerId: string) => void;
+  onMovePlayer: (playerId: string, position: StagePoint) => void;
 }
 
-export function PlayerLayer({ players, step, viewport }: PlayerLayerProps) {
+export function PlayerLayer({
+  players,
+  step,
+  viewport,
+  activeTool,
+  selectedPlayerId,
+  onSelectPlayer,
+  onMovePlayer,
+}: PlayerLayerProps) {
   if (!step) return null;
 
   const metrics = calculatePlayerMarkerMetrics(viewport);
@@ -33,7 +51,7 @@ export function PlayerLayer({ players, step, viewport }: PlayerLayerProps) {
       : ballPosition;
 
   return (
-    <Layer listening={false}>
+    <Layer>
       <Group
         clipX={viewport.fieldRect.x}
         clipY={viewport.fieldRect.y}
@@ -47,6 +65,13 @@ export function PlayerLayer({ players, step, viewport }: PlayerLayerProps) {
             position={normalizedToStage(state.position, viewport)}
             metrics={metrics}
             isBallCarrier={isBallCarrier}
+            isSelected={player.id === selectedPlayerId}
+            draggable={activeTool === 'select' || activeTool === 'move'}
+            dragBounds={viewport.fieldRect}
+            onSelect={() => onSelectPlayer(player.id)}
+            onMove={(stagePosition) =>
+              onMovePlayer(player.id, stageToNormalized(stagePosition, viewport))
+            }
           />
         ))}
         {renderedBallPosition ? (

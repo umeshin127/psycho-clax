@@ -1,5 +1,5 @@
 import { Circle, Group, Text } from 'react-konva';
-import type { StagePoint } from '../../domain/field/fieldViewport';
+import type { StagePoint, StageRect } from '../../domain/field/fieldViewport';
 import type { Player } from '../../domain/types';
 import { FIELD_RENDER_CONFIG } from './fieldRenderConfig';
 import { PLAYER_MARKER_CONFIG, type PlayerMarkerMetrics } from './playerRenderModel';
@@ -9,6 +9,11 @@ interface PlayerMarkerProps {
   position: StagePoint;
   metrics: PlayerMarkerMetrics;
   isBallCarrier: boolean;
+  isSelected: boolean;
+  draggable: boolean;
+  dragBounds: StageRect;
+  onSelect: () => void;
+  onMove: (position: StagePoint) => void;
 }
 
 export function PlayerMarker({
@@ -16,12 +21,48 @@ export function PlayerMarker({
   position,
   metrics,
   isBallCarrier,
+  isSelected,
+  draggable,
+  dragBounds,
+  onSelect,
+  onMove,
 }: PlayerMarkerProps) {
   const teamStyle = FIELD_RENDER_CONFIG.players[player.teamId];
   const textWidth = metrics.radius * 2;
 
   return (
-    <Group x={position.x} y={position.y} listening={false}>
+    <Group
+      x={position.x}
+      y={position.y}
+      draggable={draggable}
+      dragBoundFunc={(nextPosition) => ({
+        x: Math.min(dragBounds.x + dragBounds.width, Math.max(dragBounds.x, nextPosition.x)),
+        y: Math.min(dragBounds.y + dragBounds.height, Math.max(dragBounds.y, nextPosition.y)),
+      })}
+      onPointerDown={(event) => {
+        event.cancelBubble = true;
+        onSelect();
+      }}
+      onDragStart={onSelect}
+      onDragEnd={(event) => onMove(event.target.position())}
+    >
+      {isSelected ? (
+        <>
+          <Circle
+            radius={metrics.radius + FIELD_RENDER_CONFIG.selection.outerOffsetPx}
+            stroke={FIELD_RENDER_CONFIG.selection.stroke}
+            strokeWidth={FIELD_RENDER_CONFIG.selection.strokeWidthPx}
+            shadowColor={FIELD_RENDER_CONFIG.selection.shadowColor}
+            shadowBlur={FIELD_RENDER_CONFIG.selection.shadowBlurPx}
+            shadowOpacity={FIELD_RENDER_CONFIG.selection.shadowOpacity}
+          />
+          <Circle
+            radius={metrics.radius + FIELD_RENDER_CONFIG.selection.innerOffsetPx}
+            stroke={FIELD_RENDER_CONFIG.selection.innerStroke}
+            strokeWidth={FIELD_RENDER_CONFIG.selection.strokeWidthPx}
+          />
+        </>
+      ) : null}
       {isBallCarrier ? (
         <Circle
           radius={metrics.radius + PLAYER_MARKER_CONFIG.carrierHaloWidthPx}
