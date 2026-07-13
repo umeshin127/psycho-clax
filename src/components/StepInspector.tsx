@@ -27,6 +27,10 @@ export function StepInspector({ step, disabled, onCommit }: StepInspectorProps) 
     setError(null);
   };
   const commit = () => {
+    if (disabled) {
+      reset();
+      return;
+    }
     const result = onCommit({
       name,
       description,

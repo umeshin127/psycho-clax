@@ -11,6 +11,14 @@ export const UI_TEXT = {
     present: 'プレゼン',
     unavailable: '今後の開発フェーズで利用可能になります',
   },
+  presentation: {
+    exit: 'プレゼンを終了',
+    fullscreen: '全画面表示',
+    exitFullscreen: '全画面を終了',
+    stepPosition: (current: number, total: number) => `${current} / ${total}ステップ`,
+    noDescription: '説明文はありません',
+    fullscreenError: '全画面表示を切り替えられませんでした。通常のプレゼン表示を継続します。',
+  },
   toolbar: {
     ariaLabel: '戦術ボードのツール',
     tools: {
@@ -98,6 +106,44 @@ export const UI_TEXT = {
     speedOption: (speed: number) => `${speed}倍`,
     position: (current: number, total: number) => `${current} / ${total}`,
   },
+  playbook: {
+    heading: 'プレイブック',
+    open: 'プレイ一覧を開く',
+    close: 'プレイ一覧を閉じる',
+    newPlay: '新規プレー',
+    duplicate: 'プレーを複製',
+    duplicateTitle: (title: string) => `${title}のコピー`,
+    delete: 'プレーを削除',
+    rename: 'プレー名を変更',
+    steps: (count: number) => `${count}ステップ`,
+    updatedAt: '更新',
+    deleteConfirm: (title: string) => `「${title}」を削除しますか？この操作は元に戻せません。`,
+    titleErrors: {
+      'title-required': 'プレー名を入力してください。',
+      'title-too-long': 'プレー名が長すぎます。',
+    },
+    exportPlay: '現在のプレーを書き出し',
+    exportPlaybook: '全体をバックアップ',
+    exportPng: '現在の表示をPNG保存',
+    import: 'JSONを読み込み',
+    importAriaLabel: 'プレーまたはプレイブックのJSONファイルを読み込む',
+    imported: (count: number) => `${count}件のプレーを読み込みました`,
+    exported: 'JSONを書き出しました',
+    emptyFallback: '名称未設定',
+    unknownDate: '日時不明',
+  },
+  transferErrors: {
+    tooLarge: 'ファイルサイズが大きすぎます。5MB以下のJSONを選択してください。',
+    invalidJson: '読み込んだファイルは正しいJSON形式ではありません。',
+    invalidDocument: '読み込んだデータは対応するプレーまたはプレイブック形式ではありません。',
+    unsupportedVersion: '読み込んだデータのバージョンには対応していません。',
+    read: 'ファイルを読み込めませんでした。',
+    export: 'JSONを書き出せませんでした。',
+  },
+  png: {
+    exported: '現在の表示をPNGで保存しました',
+    error: 'PNGを書き出せませんでした。',
+  },
   inspector: {
     eyebrow: '選択中',
     heading: '選手情報',
@@ -159,6 +205,7 @@ export const UI_TEXT = {
   },
   persistence: {
     saved: '自動保存済み',
+    migrated: '以前の保存データをプレイブックへ移行しました',
     loadingErrorPrefix: '保存データを復元できませんでした。',
   },
   defaults: {
@@ -172,5 +219,6 @@ export const UI_TEXT = {
     invalidJson: '保存されたプレーは正しいJSON形式ではありません。',
     unsupportedDocument: '保存されたプレーの形式またはスキーマに対応していません。',
     write: 'ブラウザの保存領域にプレーを保存できませんでした。',
+    unsupportedPlaybook: '保存されたプレイブックの形式またはバージョンに対応していません。',
   },
 } as const;

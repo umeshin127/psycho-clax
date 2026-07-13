@@ -25,6 +25,8 @@ interface BoardUiState {
   pendingTextPosition: NormalizedPoint | null;
   drawingStyle: DrawingStyle;
   camera: BoardCamera;
+  isPresenting: boolean;
+  isFullscreen: boolean;
   persistenceNotice: PersistenceNotice | null;
   setActiveTool: (tool: BoardTool) => void;
   setFieldView: (view: FieldView) => void;
@@ -36,6 +38,8 @@ interface BoardUiState {
   setDrawingStyle: (patch: Partial<DrawingStyle>) => void;
   setCamera: (camera: BoardCamera) => void;
   resetCamera: () => void;
+  setPresenting: (presenting: boolean) => void;
+  setFullscreen: (fullscreen: boolean) => void;
   setPersistenceNotice: (notice: PersistenceNotice | null) => void;
 }
 
@@ -47,6 +51,8 @@ export const useBoardUiStore = create<BoardUiState>((set) => ({
   pendingTextPosition: null,
   drawingStyle: DEFAULT_DRAWING_STYLE,
   camera: RESET_BOARD_CAMERA,
+  isPresenting: false,
+  isFullscreen: false,
   persistenceNotice: null,
   setActiveTool: (activeTool) => set({ activeTool, pendingTextPosition: null }),
   setFieldView: (fieldView) => set({ fieldView, camera: RESET_BOARD_CAMERA }),
@@ -63,5 +69,7 @@ export const useBoardUiStore = create<BoardUiState>((set) => ({
     set((state) => ({ drawingStyle: { ...state.drawingStyle, ...patch } })),
   setCamera: (camera) => set({ camera }),
   resetCamera: () => set({ camera: RESET_BOARD_CAMERA }),
+  setPresenting: (isPresenting) => set({ isPresenting }),
+  setFullscreen: (isFullscreen) => set({ isFullscreen }),
   setPersistenceNotice: (persistenceNotice) => set({ persistenceNotice }),
 }));

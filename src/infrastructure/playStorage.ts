@@ -2,6 +2,9 @@ import { CURRENT_SCHEMA_VERSION, type Play } from '../domain/types';
 import { createDefaultPlay } from '../domain/createPlay';
 import { UI_TEXT } from '../config/uiText';
 import { DRAWING_LIMITS } from '../domain/drawingGeometry';
+import { validatePlayTitle } from '../domain/playbook';
+import { validatePlayerMetadata } from '../domain/playCommands';
+import { validateStepDetails } from '../domain/stepCommands';
 
 export const DEFAULT_PLAY_STORAGE_KEY = 'psycho-clax.active-play.v1';
 
@@ -39,14 +42,22 @@ function isNormalizedPoint(value: unknown): boolean {
 }
 
 function isPlayer(value: unknown): boolean {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    (value.teamId === 'home' || value.teamId === 'away') &&
-    typeof value.name === 'string' &&
-    typeof value.number === 'string' &&
-    typeof value.positionLabel === 'string'
-  );
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    value.id.length === 0 ||
+    !(value.teamId === 'home' || value.teamId === 'away') ||
+    typeof value.name !== 'string' ||
+    typeof value.number !== 'string' ||
+    typeof value.positionLabel !== 'string'
+  ) {
+    return false;
+  }
+  return validatePlayerMetadata({
+    name: value.name,
+    number: value.number,
+    positionLabel: value.positionLabel,
+  }).ok;
 }
 
 function isPlayerState(value: unknown, playerIds: ReadonlySet<string>): boolean {
@@ -153,6 +164,7 @@ function isDrawingObject(value: unknown): boolean {
     return (
       Array.isArray(value.points) &&
       value.points.length >= 2 &&
+      value.points.length <= DRAWING_LIMITS.maxFreehandPoints &&
       value.points.every(isNormalizedPoint)
     );
   }
@@ -191,15 +203,24 @@ function isPlayStep(value: unknown, playerIds: ReadonlySet<string>): boolean {
   if (
     !isRecord(value) ||
     typeof value.id !== 'string' ||
+    value.id.length === 0 ||
     typeof value.name !== 'string' ||
     typeof value.description !== 'string' ||
     typeof value.transitionDurationMs !== 'number' ||
     !Number.isFinite(value.transitionDurationMs) ||
-    value.transitionDurationMs < 0 ||
     !Array.isArray(value.playerStates) ||
     !Array.isArray(value.drawings) ||
     !value.playerStates.every((state) => isPlayerState(state, playerIds)) ||
     !value.drawings.every(isDrawingObject)
+  ) {
+    return false;
+  }
+  if (
+    !validateStepDetails({
+      name: value.name,
+      description: value.description,
+      transitionDurationMs: value.transitionDurationMs,
+    }).ok
   ) {
     return false;
   }
@@ -223,11 +244,12 @@ function isPlayStep(value: unknown, playerIds: ReadonlySet<string>): boolean {
   );
 }
 
-function hasSupportedDocumentRoot(value: unknown): value is Play {
+export function isSupportedPlay(value: unknown): value is Play {
   if (
     !isRecord(value) ||
     value.schemaVersion !== CURRENT_SCHEMA_VERSION ||
     typeof value.id !== 'string' ||
+    value.id.length === 0 ||
     typeof value.title !== 'string' ||
     typeof value.createdAt !== 'string' ||
     typeof value.updatedAt !== 'string' ||
@@ -248,6 +270,7 @@ function hasSupportedDocumentRoot(value: unknown): value is Play {
   ) {
     return false;
   }
+  if (!validatePlayTitle(value.title).ok) return false;
   const playerIds = value.players.map((player) =>
     isRecord(player) && typeof player.id === 'string' ? player.id : '',
   );
@@ -281,7 +304,7 @@ export function loadPlay(storage: Storage, key = DEFAULT_PLAY_STORAGE_KEY): Load
     return { status: 'error', message: UI_TEXT.storageErrors.invalidJson };
   }
 
-  if (!hasSupportedDocumentRoot(parsed)) {
+  if (!isSupportedPlay(parsed)) {
     return {
       status: 'error',
       message: UI_TEXT.storageErrors.unsupportedDocument,

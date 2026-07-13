@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { interpolateStep } from '../domain/playback';
 import {
   advancePlayback,
@@ -21,9 +21,13 @@ export function usePlaybackController(
   const [state, setState] = useState<PlaybackState>(() => createPlaybackState(activeStepIndex));
   const [speed, setSpeed] = useState<number>(1);
   const [loop, setLoop] = useState(false);
+  const previousStatusRef = useRef(state.status);
   useEffect(() => {
     const step = steps[state.currentStepIndex];
-    if (step && state.status !== 'stopped') onStepChange(step.id);
+    const stoppedAfterPlayback =
+      state.status === 'stopped' && previousStatusRef.current !== 'stopped';
+    if (step && (state.status !== 'stopped' || stoppedAfterPlayback)) onStepChange(step.id);
+    previousStatusRef.current = state.status;
   }, [onStepChange, state.currentStepIndex, state.status, steps]);
 
   useEffect(() => {

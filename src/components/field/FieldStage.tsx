@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Stage } from 'react-konva';
+import type Konva from 'konva';
 import { UI_TEXT } from '../../config/uiText';
 import {
   appendFreehandPoint,
@@ -33,6 +34,7 @@ import type {
   Player,
 } from '../../domain/types';
 import type { BoardTool } from '../../store/useBoardUiStore';
+import { PNG_EXPORT_CONFIG } from '../../infrastructure/pngExport';
 import { FIELD_RENDER_CONFIG } from './fieldRenderConfig';
 import { FieldLayers } from './FieldLayers';
 import { ZoomControls } from './ZoomControls';
@@ -48,6 +50,7 @@ interface FieldStageProps {
   selectedDrawingId: string | null;
   isSpacePanning: boolean;
   editingDisabled?: boolean;
+  presentationMode?: boolean;
   onSelectPlayer: (playerId: string | null) => void;
   onSelectDrawing: (drawingId: string | null) => void;
   onClearSelection: () => void;
@@ -61,6 +64,10 @@ interface FieldStageProps {
   onCameraChange: (camera: BoardCamera) => void;
   onResetCamera: () => void;
   cancelInteractionVersion: number;
+}
+
+export interface FieldStageHandle {
+  exportPng: () => string;
 }
 
 interface DrawingGesture {
@@ -94,7 +101,7 @@ function isInsideField(point: StagePoint, fieldRect: { x: number; y: number; wid
   );
 }
 
-export function FieldStage({
+export const FieldStage = forwardRef<FieldStageHandle, FieldStageProps>(function FieldStage({
   view,
   players,
   step,
@@ -105,6 +112,7 @@ export function FieldStage({
   selectedDrawingId,
   isSpacePanning,
   editingDisabled = false,
+  presentationMode = false,
   onSelectPlayer,
   onSelectDrawing,
   onClearSelection,
@@ -115,14 +123,35 @@ export function FieldStage({
   onCameraChange,
   onResetCamera,
   cancelInteractionVersion,
-}: FieldStageProps) {
+}, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<Konva.Stage>(null);
   const gestureRef = useRef<DrawingGesture | null>(null);
   const panPointRef = useRef<StagePoint | null>(null);
   const cameraRef = useRef(camera);
   const [size, setSize] = useState<StageSize>(INITIAL_STAGE_SIZE);
   const interactionKey = `${view}:${activeTool}:${cancelInteractionVersion}`;
   const [previewState, setPreviewState] = useState<PreviewState | null>(null);
+
+  useImperativeHandle(ref, () => ({
+    exportPng: () => {
+      const stage = stageRef.current;
+      if (!stage) throw new Error('Stage is not ready');
+      const temporaryNodes = stage.find(PNG_EXPORT_CONFIG.temporaryNodeSelector);
+      const visibility = temporaryNodes.map((node) => node.visible());
+      temporaryNodes.forEach((node) => node.hide());
+      stage.draw();
+      try {
+        return stage.toDataURL({
+          pixelRatio: PNG_EXPORT_CONFIG.pixelRatio,
+          mimeType: PNG_EXPORT_CONFIG.mimeType,
+        });
+      } finally {
+        temporaryNodes.forEach((node, index) => node.visible(visibility[index] ?? true));
+        stage.draw();
+      }
+    },
+  }), []);
 
   useEffect(() => {
     cameraRef.current = camera;
@@ -210,13 +239,16 @@ export function FieldStage({
       role="application"
       aria-label={UI_TEXT.field.stageAriaLabel(UI_TEXT.field.views[view], players.length)}
     >
-      <ZoomControls
-        zoom={camera.zoom}
-        onZoomIn={() => zoomFromButton(BOARD_CAMERA_LIMITS.buttonFactor)}
-        onZoomOut={() => zoomFromButton(1 / BOARD_CAMERA_LIMITS.buttonFactor)}
-        onReset={onResetCamera}
-      />
+      {!presentationMode ? (
+        <ZoomControls
+          zoom={camera.zoom}
+          onZoomIn={() => zoomFromButton(BOARD_CAMERA_LIMITS.buttonFactor)}
+          onZoomOut={() => zoomFromButton(1 / BOARD_CAMERA_LIMITS.buttonFactor)}
+          onReset={onResetCamera}
+        />
+      ) : null}
       <Stage
+        ref={stageRef}
         width={size.width}
         height={size.height}
         onWheel={(event) => {
@@ -323,4 +355,4 @@ export function FieldStage({
       </Stage>
     </div>
   );
-}
+});

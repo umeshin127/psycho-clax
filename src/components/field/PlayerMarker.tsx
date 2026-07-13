@@ -49,6 +49,7 @@ export function PlayerMarker({
       {isSelected ? (
         <>
           <Circle
+            name="temporary-ui"
             radius={metrics.radius + FIELD_RENDER_CONFIG.selection.outerOffsetPx}
             stroke={FIELD_RENDER_CONFIG.selection.stroke}
             strokeWidth={FIELD_RENDER_CONFIG.selection.strokeWidthPx}
@@ -57,6 +58,7 @@ export function PlayerMarker({
             shadowOpacity={FIELD_RENDER_CONFIG.selection.shadowOpacity}
           />
           <Circle
+            name="temporary-ui"
             radius={metrics.radius + FIELD_RENDER_CONFIG.selection.innerOffsetPx}
             stroke={FIELD_RENDER_CONFIG.selection.innerStroke}
             strokeWidth={FIELD_RENDER_CONFIG.selection.strokeWidthPx}

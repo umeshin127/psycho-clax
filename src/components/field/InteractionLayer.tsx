@@ -148,7 +148,7 @@ export function InteractionLayer({
   }
 
   return (
-    <Layer>
+    <Layer name="temporary-ui">
       <Group
         clipX={clipRect.x}
         clipY={clipRect.y}

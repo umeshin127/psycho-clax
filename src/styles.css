@@ -66,6 +66,96 @@ h2 {
   background: linear-gradient(145deg, #1b2d24 0%, #111d17 100%);
 }
 
+.presentation-shell {
+  height: 100vh;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.presentation-workspace {
+  height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0.65rem;
+}
+
+.presentation-board {
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.presentation-board .field-stage {
+  min-height: 0;
+}
+
+.presentation-panel {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid #344c3f;
+  background: #16271e;
+}
+
+.presentation-copy {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+}
+
+.presentation-copy > p:first-child {
+  color: #9db4a5;
+  font-size: clamp(0.72rem, 1.15vw, 0.9rem);
+  font-weight: 750;
+}
+
+.presentation-copy h2 {
+  overflow: hidden;
+  color: #f7fbf8;
+  font-size: clamp(1rem, 1.8vw, 1.45rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presentation-copy strong {
+  color: #f6cf68;
+  font-size: clamp(0.72rem, 1.1vw, 0.86rem);
+  white-space: nowrap;
+}
+
+.presentation-description {
+  grid-column: 1 / -1;
+  color: #d9e5dc;
+  font-size: clamp(0.9rem, 1.55vw, 1.2rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.presentation-panel .playback-controls {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.presentation-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+@media (max-width: 1100px) {
+  .presentation-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .presentation-panel .playback-controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 .app-header,
 .toolbar,
 .panel-heading {
@@ -96,7 +186,16 @@ h2 {
 }
 
 .persistence-notice {
+  position: fixed;
+  z-index: 10;
+  bottom: 0.75rem;
+  left: 0.75rem;
   max-width: min(34vw, 360px);
+  border: 1px solid #456050;
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  background: rgb(18 33 25 / 96%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.35;
@@ -222,6 +321,12 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+.playbook-toggle {
+  margin-top: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.72rem;
+}
+
 .board-heading-meta {
   display: grid;
   justify-items: end;
@@ -295,6 +400,96 @@ h2 {
   grid-auto-rows: max-content;
   align-content: start;
   gap: 1rem;
+}
+
+.playbook-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #344c3f;
+  border-radius: 12px;
+  background: #1b2b23;
+  box-shadow: 0 18px 50px rgb(5 12 8 / 28%);
+}
+
+.playbook-panel .panel-heading button {
+  padding: 0.42rem 0.55rem;
+  font-size: 0.74rem;
+}
+
+.play-title-editor {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0.8rem;
+  color: #bacabe;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.play-title-editor input {
+  min-width: 0;
+  border: 1px solid #466153;
+  border-radius: 7px;
+  padding: 0.55rem 0.62rem;
+  color: #f2f7f3;
+  background: #122119;
+  font: inherit;
+}
+
+.play-list {
+  display: grid;
+  gap: 0.4rem;
+  max-height: 300px;
+  margin: 0;
+  padding: 0 0.8rem 0.75rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.play-list button {
+  width: 100%;
+  display: grid;
+  gap: 0.18rem;
+  padding: 0.65rem;
+  text-align: left;
+}
+
+.play-list button span,
+.play-list button small {
+  color: #a9bbae;
+  font-size: 0.7rem;
+}
+
+.play-list .play-list-active {
+  border-color: #f6c453;
+  box-shadow: inset 3px 0 #f6c453;
+}
+
+.playbook-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  padding: 0.75rem 0.8rem;
+  border-top: 1px solid #344c3f;
+}
+
+.playbook-actions button {
+  min-width: 0;
+  padding: 0.48rem;
+  white-space: normal;
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .steps-panel {
@@ -680,6 +875,25 @@ h2 {
     flex-basis: 100%;
     order: 4;
   }
+
+  .presentation-workspace {
+    height: 100vh;
+    padding: 0.35rem;
+  }
+
+  .presentation-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  .presentation-panel .playback-controls,
+  .presentation-actions {
+    grid-column: 1;
+  }
+
+  .presentation-panel .playback-controls {
+    grid-row: auto;
+  }
 }
 
 @media (max-width: 520px) {
@@ -690,20 +904,27 @@ h2 {
     padding-right: 0.7rem;
   }
 
-  .header-actions button {
-    display: none;
-  }
-
   .persistence-notice {
-    max-width: 44vw;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    max-width: min(88vw, 360px);
   }
 
   .board-panel {
     grid-template-rows: auto auto minmax(300px, 54vh);
   }
 
+  .presentation-board {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
   .field-stage {
     min-height: 300px;
+  }
+
+  .presentation-board .field-stage {
+    min-height: 0;
   }
 
   .panel-heading {
@@ -728,5 +949,18 @@ h2 {
     max-width: 6.8rem;
     white-space: normal;
     line-height: 1.2;
+  }
+
+  .presentation-copy {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .presentation-copy > p:first-child,
+  .presentation-description {
+    grid-column: 1 / -1;
+  }
+
+  .presentation-panel .playback-controls button {
+    padding: 0.36rem 0.45rem;
   }
 }
