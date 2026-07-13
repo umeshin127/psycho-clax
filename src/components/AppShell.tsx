@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PRODUCT } from '../config/product';
 import { UI_TEXT } from '../config/uiText';
 import {
@@ -21,6 +21,10 @@ import {
   serializePlaybookExport,
 } from '../infrastructure/playbookTransfer';
 import { downloadTextFile, downloadUrl } from '../infrastructure/fileDownload';
+import {
+  dismissFirstUseGuide,
+  shouldShowFirstUseGuide,
+} from '../infrastructure/userPreferences';
 import { useBoardUiStore } from '../store/useBoardUiStore';
 import {
   selectActivePlay,
@@ -31,6 +35,7 @@ import {
 } from '../store/usePlayStore';
 import { BoardToolbar } from './BoardToolbar';
 import { DrawingInspector } from './DrawingInspector';
+import { FirstUseGuide } from './FirstUseGuide';
 import { FieldStage, type FieldStageHandle } from './field/FieldStage';
 import { isEditableTarget, resolveToolShortcut } from './keyboardShortcuts';
 import { PlayerInspector } from './PlayerInspector';
@@ -49,6 +54,9 @@ export function AppShell() {
   const [isSpacePanning, setIsSpacePanning] = useState(false);
   const [cancelInteractionVersion, setCancelInteractionVersion] = useState(0);
   const [showPlaybook, setShowPlaybook] = useState(false);
+  const [showFirstUseGuide, setShowFirstUseGuide] = useState(() =>
+    shouldShowFirstUseGuide(window.localStorage),
+  );
 
   const play = usePlayStore(selectActivePlay);
   const activeStepId = usePlayStore(selectActiveStepId);
@@ -142,6 +150,11 @@ export function AppShell() {
       activeStep?.ball.kind === 'possessed' &&
       activeStep.ball.playerId === selectedPlayer.id,
   );
+
+  const closeFirstUseGuide = useCallback(() => {
+    dismissFirstUseGuide(window.localStorage);
+    setShowFirstUseGuide(false);
+  }, []);
 
   useEffect(() => {
     if (didHydrate.current) return;
@@ -468,6 +481,9 @@ export function AppShell() {
             <h1>{PRODUCT.displayName}</h1>
           </div>
           <div className="header-actions">
+            <button type="button" onClick={() => setShowFirstUseGuide(true)}>
+              {UI_TEXT.header.help}
+            </button>
             <button type="button" onClick={enterPresentation}>
               {UI_TEXT.header.present}
             </button>
@@ -675,6 +691,9 @@ export function AppShell() {
           </aside>
         ) : null}
       </main>
+      {showFirstUseGuide && !isPresenting ? (
+        <FirstUseGuide onDismiss={closeFirstUseGuide} />
+      ) : null}
     </div>
   );
 }

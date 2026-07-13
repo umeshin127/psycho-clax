@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 import { UI_TEXT } from './src/config/uiText';
 
 export default defineConfig({
+  base: '/psycho-clax/',
   plugins: [
     {
       name: 'localized-html-metadata',
