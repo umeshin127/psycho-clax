@@ -1,5 +1,5 @@
 import { clampPoint } from './coordinates';
-import type { NormalizedPoint, Play, Player, PlayStep } from './types';
+import type { DrawingObject, NormalizedPoint, Play, Player, PlayStep } from './types';
 
 const POSITION_EPSILON = 0.000001;
 
@@ -171,6 +171,64 @@ export function clearBallCarrier(play: Play, stepId: string, updatedAt: string):
           position: carrierState?.position ?? { x: 0.5, y: 0.5 },
         },
       };
+    },
+    updatedAt,
+  );
+}
+
+export function addDrawingToStep(
+  play: Play,
+  stepId: string,
+  drawing: DrawingObject,
+  updatedAt: string,
+): Play {
+  return replaceStep(
+    play,
+    stepId,
+    (step) => {
+      if (step.drawings.some((item) => item.id === drawing.id)) return step;
+      return { ...step, drawings: [...step.drawings, drawing] };
+    },
+    updatedAt,
+  );
+}
+
+export function updateDrawingInStep(
+  play: Play,
+  stepId: string,
+  drawingId: string,
+  update: (drawing: DrawingObject) => DrawingObject,
+  updatedAt: string,
+): Play {
+  return replaceStep(
+    play,
+    stepId,
+    (step) => {
+      let didChange = false;
+      const drawings = step.drawings.map((drawing) => {
+        if (drawing.id !== drawingId) return drawing;
+        const nextDrawing = update(drawing);
+        didChange ||= nextDrawing !== drawing;
+        return nextDrawing;
+      });
+      return didChange ? { ...step, drawings } : step;
+    },
+    updatedAt,
+  );
+}
+
+export function removeDrawingFromStep(
+  play: Play,
+  stepId: string,
+  drawingId: string,
+  updatedAt: string,
+): Play {
+  return replaceStep(
+    play,
+    stepId,
+    (step) => {
+      const drawings = step.drawings.filter((drawing) => drawing.id !== drawingId);
+      return drawings.length === step.drawings.length ? step : { ...step, drawings };
     },
     updatedAt,
   );

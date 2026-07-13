@@ -114,13 +114,23 @@ h2 {
   gap: 0.45rem;
   min-height: 3.7rem;
   padding: 0.6rem 1.25rem;
-  overflow-x: auto;
+  flex-wrap: wrap;
   border-bottom: 1px solid #344a3e;
   background: #182920;
 }
 
 .toolbar button {
   flex: 0 0 auto;
+}
+
+.tool-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.drawing-tool-group {
+  flex: 1 1 640px;
 }
 
 .field-view-controls {
@@ -232,10 +242,46 @@ h2 {
 }
 
 .field-stage {
+  position: relative;
   min-width: 0;
   min-height: 360px;
   overflow: hidden;
   background: #111c17;
+}
+
+.field-stage-pan canvas {
+  cursor: grab;
+}
+
+.zoom-controls {
+  position: absolute;
+  z-index: 2;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid rgb(218 232 220 / 35%);
+  border-radius: 9px;
+  padding: 0.25rem;
+  color: #f2f7f3;
+  background: rgb(13 27 20 / 88%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(4px);
+}
+
+.zoom-controls button {
+  min-width: 2.2rem;
+  padding: 0.38rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.zoom-controls span {
+  min-width: 3.2rem;
+  color: #c5d5ca;
+  font-size: 0.72rem;
+  font-weight: 750;
+  text-align: center;
 }
 
 .field-stage canvas {
@@ -299,6 +345,114 @@ h2 {
 
 .inspector-fields input[aria-invalid="true"] {
   border-color: #ed8071;
+}
+
+.drawing-inspector {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.drawing-type {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #aabeb0;
+  font-size: 0.78rem;
+}
+
+.drawing-type strong {
+  color: #f2f7f3;
+}
+
+.drawing-text-field,
+.style-select {
+  display: grid;
+  gap: 0.35rem;
+  color: #bacabe;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.drawing-text-field textarea,
+.style-select select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #466153;
+  border-radius: 7px;
+  padding: 0.58rem 0.65rem;
+  color: #f2f7f3;
+  background: #122119;
+  font: inherit;
+}
+
+.drawing-text-field textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.drawing-text-field textarea:focus,
+.style-select select:focus {
+  border-color: #f6c453;
+  outline: 2px solid rgb(246 196 83 / 28%);
+  outline-offset: 1px;
+}
+
+.drawing-text-field small {
+  color: #91a698;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.style-fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.style-fieldset legend {
+  margin-bottom: 0.45rem;
+  padding: 0;
+  color: #bacabe;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.color-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.color-presets button {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #274034;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--preset-color);
+}
+
+.color-presets button:hover:not(:disabled) {
+  border-color: #a9bbae;
+  background: var(--preset-color);
+}
+
+.color-presets .style-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px #17281f, 0 0 0 5px #f6c453;
+}
+
+.delete-drawing {
+  width: 100%;
+  border-color: #a9544a;
+  color: #ffe7e3;
+  background: #713b35;
+}
+
+.delete-drawing:hover:not(:disabled) {
+  border-color: #e68275;
+  background: #8b463e;
 }
 
 .field-error {
@@ -384,6 +538,11 @@ h2 {
   .toolbar-spacer {
     min-width: 0.25rem;
   }
+
+  .drawing-tool-group {
+    flex-basis: 100%;
+    order: 4;
+  }
 }
 
 @media (max-width: 520px) {
@@ -421,5 +580,16 @@ h2 {
   .field-view-controls button {
     padding-inline: 0.58rem;
     font-size: 0.76rem;
+  }
+
+  .zoom-controls {
+    right: 0.4rem;
+    bottom: 0.4rem;
+  }
+
+  .zoom-controls button:last-child {
+    max-width: 6.8rem;
+    white-space: normal;
+    line-height: 1.2;
   }
 }

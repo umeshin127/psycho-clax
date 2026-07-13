@@ -5,11 +5,13 @@ import {
   normalizedDistanceToStageY,
   normalizedToStage,
   type FieldViewport,
+  type StageRect,
 } from '../../domain/field/fieldViewport';
 import { FIELD_RENDER_CONFIG } from './fieldRenderConfig';
 
 interface FieldRendererProps {
   viewport: FieldViewport;
+  clipRect?: StageRect;
 }
 
 interface GoalProps {
@@ -60,7 +62,7 @@ function Goal({ side, viewport, lineWidth }: GoalProps) {
   );
 }
 
-export function FieldRenderer({ viewport }: FieldRendererProps) {
+export function FieldRenderer({ viewport, clipRect = viewport.fieldRect }: FieldRendererProps) {
   const { fieldRect } = viewport;
   const lineWidth = Math.max(
     FIELD_RENDER_CONFIG.lineWidth.minPx,
@@ -132,10 +134,10 @@ export function FieldRenderer({ viewport }: FieldRendererProps) {
         fill={FIELD_RENDER_CONFIG.colors.stageBackground}
       />
       <Group
-        clipX={fieldRect.x}
-        clipY={fieldRect.y}
-        clipWidth={fieldRect.width}
-        clipHeight={fieldRect.height}
+        clipX={clipRect.x}
+        clipY={clipRect.y}
+        clipWidth={clipRect.width}
+        clipHeight={clipRect.height}
       >
         <Rect
           x={fullTopLeft.x}

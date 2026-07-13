@@ -4,6 +4,7 @@ import {
   stageToNormalized,
   type FieldViewport,
   type StagePoint,
+  type StageRect,
 } from '../../domain/field/fieldViewport';
 import type { PlayStep, Player } from '../../domain/types';
 import type { BoardTool } from '../../store/useBoardUiStore';
@@ -23,6 +24,8 @@ interface PlayerLayerProps {
   selectedPlayerId: string | null;
   onSelectPlayer: (playerId: string) => void;
   onMovePlayer: (playerId: string, position: StagePoint) => void;
+  clipRect: StageRect;
+  interactionDisabled?: boolean;
 }
 
 export function PlayerLayer({
@@ -33,6 +36,8 @@ export function PlayerLayer({
   selectedPlayerId,
   onSelectPlayer,
   onMovePlayer,
+  clipRect,
+  interactionDisabled = false,
 }: PlayerLayerProps) {
   if (!step) return null;
 
@@ -51,12 +56,12 @@ export function PlayerLayer({
       : ballPosition;
 
   return (
-    <Layer>
+    <Layer listening={!interactionDisabled}>
       <Group
-        clipX={viewport.fieldRect.x}
-        clipY={viewport.fieldRect.y}
-        clipWidth={viewport.fieldRect.width}
-        clipHeight={viewport.fieldRect.height}
+        clipX={clipRect.x}
+        clipY={clipRect.y}
+        clipWidth={clipRect.width}
+        clipHeight={clipRect.height}
       >
         {renderItems.map(({ player, state, isBallCarrier }) => (
           <PlayerMarker
@@ -67,7 +72,7 @@ export function PlayerLayer({
             isBallCarrier={isBallCarrier}
             isSelected={player.id === selectedPlayerId}
             draggable={activeTool === 'select' || activeTool === 'move'}
-            dragBounds={viewport.fieldRect}
+            dragBounds={clipRect}
             onSelect={() => onSelectPlayer(player.id)}
             onMove={(stagePosition) =>
               onMovePlayer(player.id, stageToNormalized(stagePosition, viewport))

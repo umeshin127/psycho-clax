@@ -53,6 +53,7 @@ export interface EllipseDrawing extends DrawingBase {
   center: NormalizedPoint;
   radiusX: number;
   radiusY: number;
+  fillOpacity?: number;
 }
 
 export interface RectangleDrawing extends DrawingBase {
@@ -60,6 +61,7 @@ export interface RectangleDrawing extends DrawingBase {
   origin: NormalizedPoint;
   width: number;
   height: number;
+  fillOpacity?: number;
 }
 
 export interface FreehandDrawing extends DrawingBase {

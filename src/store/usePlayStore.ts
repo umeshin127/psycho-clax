@@ -9,15 +9,18 @@ import {
   type HistoryState,
 } from '../domain/history';
 import {
+  addDrawingToStep,
   clearBallCarrier as clearBallCarrierCommand,
   movePlayerInStep,
+  removeDrawingFromStep,
   setBallCarrier as setBallCarrierCommand,
+  updateDrawingInStep,
   updatePlayerMetadata,
   validatePlayerMetadata,
   type PlayerMetadataDraft,
   type PlayerMetadataValidationResult,
 } from '../domain/playCommands';
-import type { NormalizedPoint, Play } from '../domain/types';
+import type { DrawingObject, NormalizedPoint, Play } from '../domain/types';
 
 interface PlayStoreState {
   history: HistoryState<Play>;
@@ -32,6 +35,12 @@ interface PlayStoreState {
   ) => PlayerMetadataValidationResult;
   setBallCarrier: (playerId: string) => void;
   clearBallCarrier: () => void;
+  addDrawing: (drawing: DrawingObject) => void;
+  updateDrawing: (
+    drawingId: string,
+    update: (drawing: DrawingObject) => DrawingObject,
+  ) => void;
+  deleteDrawing: (drawingId: string) => void;
   undo: () => void;
   redo: () => void;
 }
@@ -103,6 +112,46 @@ export const usePlayStore = create<PlayStoreState>((set) => ({
       const nextPlay = clearBallCarrierCommand(
         state.history.present,
         state.activeStepId,
+        now(),
+      );
+      const history = commitHistory(state.history, nextPlay, DEFAULT_HISTORY_LIMIT);
+      return history === state.history
+        ? state
+        : { ...state, history, revision: state.revision + 1 };
+    }),
+  addDrawing: (drawing) =>
+    set((state) => {
+      const nextPlay = addDrawingToStep(
+        state.history.present,
+        state.activeStepId,
+        drawing,
+        now(),
+      );
+      const history = commitHistory(state.history, nextPlay, DEFAULT_HISTORY_LIMIT);
+      return history === state.history
+        ? state
+        : { ...state, history, revision: state.revision + 1 };
+    }),
+  updateDrawing: (drawingId, update) =>
+    set((state) => {
+      const nextPlay = updateDrawingInStep(
+        state.history.present,
+        state.activeStepId,
+        drawingId,
+        update,
+        now(),
+      );
+      const history = commitHistory(state.history, nextPlay, DEFAULT_HISTORY_LIMIT);
+      return history === state.history
+        ? state
+        : { ...state, history, revision: state.revision + 1 };
+    }),
+  deleteDrawing: (drawingId) =>
+    set((state) => {
+      const nextPlay = removeDrawingFromStep(
+        state.history.present,
+        state.activeStepId,
+        drawingId,
         now(),
       );
       const history = commitHistory(state.history, nextPlay, DEFAULT_HISTORY_LIMIT);

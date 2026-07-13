@@ -1,6 +1,7 @@
 import { CURRENT_SCHEMA_VERSION, type Play } from '../domain/types';
 import { createDefaultPlay } from '../domain/createPlay';
 import { UI_TEXT } from '../config/uiText';
+import { DRAWING_LIMITS } from '../domain/drawingGeometry';
 
 export const DEFAULT_PLAY_STORAGE_KEY = 'psycho-clax.active-play.v1';
 
@@ -73,6 +74,119 @@ function isBallState(
   );
 }
 
+function isFiniteRange(value: unknown, minimum: number, maximum: number): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= minimum &&
+    value <= maximum
+  );
+}
+
+function hasDrawingBase(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.id === 'string' &&
+    value.id.length > 0 &&
+    typeof value.color === 'string' &&
+    value.color.length > 0 &&
+    isFiniteRange(
+      value.strokeWidth,
+      DRAWING_LIMITS.strokeWidth.min,
+      DRAWING_LIMITS.strokeWidth.max,
+    )
+  );
+}
+
+function hasOptionalFillOpacity(value: Record<string, unknown>): boolean {
+  return (
+    value.fillOpacity === undefined ||
+    isFiniteRange(
+      value.fillOpacity,
+      DRAWING_LIMITS.fillOpacity.min,
+      DRAWING_LIMITS.fillOpacity.max,
+    )
+  );
+}
+
+function isDrawingObject(value: unknown): boolean {
+  if (!isRecord(value) || typeof value.type !== 'string') return false;
+
+  if (value.type === 'text') {
+    return (
+      typeof value.id === 'string' &&
+      value.id.length > 0 &&
+      typeof value.color === 'string' &&
+      value.color.length > 0 &&
+      isNormalizedPoint(value.position) &&
+      typeof value.text === 'string' &&
+      value.text.trim().length > 0 &&
+      isFiniteRange(
+        value.fontSize,
+        DRAWING_LIMITS.fontSize.min,
+        DRAWING_LIMITS.fontSize.max,
+      )
+    );
+  }
+
+  if (!hasDrawingBase(value)) return false;
+  if (value.type === 'arrow') {
+    return (
+      (value.arrowKind === 'movement' ||
+        value.arrowKind === 'pass' ||
+        value.arrowKind === 'dodge' ||
+        value.arrowKind === 'shot') &&
+      Array.isArray(value.points) &&
+      value.points.length >= 2 &&
+      value.points.length <= DRAWING_LIMITS.maxFreehandPoints &&
+      value.points.every(isNormalizedPoint)
+    );
+  }
+  if (value.type === 'line') {
+    return (
+      value.lineKind === 'pick' &&
+      Array.isArray(value.points) &&
+      value.points.length === 2 &&
+      value.points.every(isNormalizedPoint)
+    );
+  }
+  if (value.type === 'freehand') {
+    return (
+      Array.isArray(value.points) &&
+      value.points.length >= 2 &&
+      value.points.every(isNormalizedPoint)
+    );
+  }
+  if (value.type === 'ellipse') {
+    return (
+      isNormalizedPoint(value.center) &&
+      isFiniteRange(value.radiusX, 0.0001, 1) &&
+      isFiniteRange(value.radiusY, 0.0001, 1) &&
+      hasOptionalFillOpacity(value) &&
+      isRecord(value.center) &&
+      typeof value.center.x === 'number' &&
+      typeof value.center.y === 'number' &&
+      value.center.x - value.radiusX >= 0 &&
+      value.center.x + value.radiusX <= 1 &&
+      value.center.y - value.radiusY >= 0 &&
+      value.center.y + value.radiusY <= 1
+    );
+  }
+  if (value.type === 'rectangle') {
+    return (
+      isNormalizedPoint(value.origin) &&
+      isFiniteRange(value.width, 0.0001, 1) &&
+      isFiniteRange(value.height, 0.0001, 1) &&
+      hasOptionalFillOpacity(value) &&
+      isRecord(value.origin) &&
+      typeof value.origin.x === 'number' &&
+      typeof value.origin.y === 'number' &&
+      value.origin.x + value.width <= 1 &&
+      value.origin.y + value.height <= 1
+    );
+  }
+  return false;
+}
+
 function isPlayStep(value: unknown, playerIds: ReadonlySet<string>): boolean {
   if (
     !isRecord(value) ||
@@ -84,7 +198,8 @@ function isPlayStep(value: unknown, playerIds: ReadonlySet<string>): boolean {
     value.transitionDurationMs < 0 ||
     !Array.isArray(value.playerStates) ||
     !Array.isArray(value.drawings) ||
-    !value.playerStates.every((state) => isPlayerState(state, playerIds))
+    !value.playerStates.every((state) => isPlayerState(state, playerIds)) ||
+    !value.drawings.every(isDrawingObject)
   ) {
     return false;
   }
@@ -99,7 +214,13 @@ function isPlayStep(value: unknown, playerIds: ReadonlySet<string>): boolean {
         : [],
     ),
   );
-  return isBallState(value.ball, playerIds, visiblePlayerIds);
+  const drawingIds = value.drawings.map((drawing) =>
+    isRecord(drawing) && typeof drawing.id === 'string' ? drawing.id : '',
+  );
+  return (
+    new Set(drawingIds).size === drawingIds.length &&
+    isBallState(value.ball, playerIds, visiblePlayerIds)
+  );
 }
 
 function hasSupportedDocumentRoot(value: unknown): value is Play {

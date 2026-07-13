@@ -43,7 +43,7 @@ A discriminated union. A possessed ball references one player. A free ball store
 
 ### DrawingObject
 
-A discriminated union with shared ID, normalized geometry, color, and width. Planned variants are arrow, line, ellipse, rectangle, freehand path, and text. Arrow style distinguishes movement, pass, dodge, and shot semantics.
+A discriminated union with shared ID, normalized geometry, color, and width. Variants are arrow, line, ellipse, rectangle, freehand path, and text. Arrow style distinguishes movement, pass, dodge, and shot semantics. Ellipse and rectangle drawings may include `fillOpacity`; the property is optional so schema-version-1 documents saved before fill controls existed remain valid.
 
 ### PlayStep
 

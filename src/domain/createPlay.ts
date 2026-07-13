@@ -8,6 +8,7 @@ import {
   type TeamId,
 } from './types';
 import { UI_TEXT } from '../config/uiText';
+import { createOpaqueId } from './id';
 
 const FORMATION: readonly InitialPosition[] = [
   'goalkeeper',
@@ -56,14 +57,9 @@ const INITIAL_POSITIONS: Record<TeamId, readonly NormalizedPoint[]> = {
   ],
 };
 
-function createId(prefix: string): string {
-  const randomPart = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
-  return `${prefix}-${randomPart}`;
-}
-
 function createTeam(teamId: TeamId): Player[] {
   return FORMATION.map((position, index) => ({
-    id: createId(`player-${teamId}`),
+    id: createOpaqueId(`player-${teamId}`),
     teamId,
     name:
       teamId === 'home'
@@ -91,7 +87,7 @@ export function createDefaultPlay(now = new Date()): Play {
 
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    id: createId('play'),
+    id: createOpaqueId('play'),
     title: UI_TEXT.defaults.playTitle,
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -100,7 +96,7 @@ export function createDefaultPlay(now = new Date()): Play {
     players,
     steps: [
       {
-        id: createId('step'),
+        id: createOpaqueId('step'),
         name: UI_TEXT.defaults.setupStepName,
         description: '',
         transitionDurationMs: 800,
