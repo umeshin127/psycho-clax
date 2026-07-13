@@ -3,6 +3,7 @@ import { createDefaultPlay } from '../domain/createPlay';
 import { UI_TEXT } from '../config/uiText';
 import { createDragDrawing, DEFAULT_DRAWING_STYLE } from '../domain/drawingGeometry';
 import { loadPlay, restorePlay, savePlay } from './playStorage';
+import { cloneStepSnapshot } from '../domain/stepCommands';
 
 describe('playStorage', () => {
   it('round-trips a supported play', () => {
@@ -166,5 +167,27 @@ describe('playStorage', () => {
     expect(restored.recoveredFromStorage).toBe(false);
     expect(restored.error).toBe(UI_TEXT.storageErrors.unsupportedDocument);
     expect(restored.play.steps[0]?.drawings).toEqual([]);
+  });
+
+  it('round-trips every step and its ordering', () => {
+    const storage = window.localStorage;
+    storage.clear();
+    const play = createDefaultPlay();
+    const first = play.steps[0];
+    if (!first) return;
+    const second = cloneStepSnapshot(first, 'second', 'SLIDE');
+    second.description = 'スライド説明';
+    second.transitionDurationMs = 1400;
+    const multiStep = { ...play, steps: [second, first] };
+
+    savePlay(storage, multiStep);
+    const restored = restorePlay(storage);
+
+    expect(restored.play.steps.map((step) => step.id)).toEqual(['second', first.id]);
+    expect(restored.play.steps[0]).toMatchObject({
+      name: 'SLIDE',
+      description: 'スライド説明',
+      transitionDurationMs: 1400,
+    });
   });
 });

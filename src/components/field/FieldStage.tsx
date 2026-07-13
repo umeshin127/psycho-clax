@@ -47,6 +47,7 @@ interface FieldStageProps {
   selectedPlayerId: string | null;
   selectedDrawingId: string | null;
   isSpacePanning: boolean;
+  editingDisabled?: boolean;
   onSelectPlayer: (playerId: string | null) => void;
   onSelectDrawing: (drawingId: string | null) => void;
   onClearSelection: () => void;
@@ -103,6 +104,7 @@ export function FieldStage({
   selectedPlayerId,
   selectedDrawingId,
   isSpacePanning,
+  editingDisabled = false,
   onSelectPlayer,
   onSelectDrawing,
   onClearSelection,
@@ -242,6 +244,7 @@ export function FieldStage({
             panPointRef.current = pointer;
             return;
           }
+          if (editingDisabled) return;
           if (isDrawingTool(activeTool)) {
             if (!isInsideField(pointer, baseViewport.fieldRect)) return;
             const normalized = stagePointToNormalized(pointer);
@@ -311,6 +314,7 @@ export function FieldStage({
           selectedDrawing={selectedDrawing}
           preview={previewState?.interactionKey === interactionKey ? previewState.drawing : null}
           isSpacePanning={isSpacePanning}
+          editingDisabled={editingDisabled}
           onSelectPlayer={onSelectPlayer}
           onSelectDrawing={onSelectDrawing}
           onMovePlayer={onMovePlayer}

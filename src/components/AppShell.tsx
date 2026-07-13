@@ -16,6 +16,10 @@ import { DrawingInspector } from './DrawingInspector';
 import { FieldStage } from './field/FieldStage';
 import { isEditableTarget, resolveToolShortcut } from './keyboardShortcuts';
 import { PlayerInspector } from './PlayerInspector';
+import { PlaybackControls } from './PlaybackControls';
+import { StepInspector } from './StepInspector';
+import { StepPanel } from './StepPanel';
+import { usePlaybackController } from './usePlaybackController';
 
 const AUTOSAVE_DELAY_MS = 500;
 
@@ -38,6 +42,12 @@ export function AppShell() {
   const addDrawing = usePlayStore((state) => state.addDrawing);
   const updateDrawing = usePlayStore((state) => state.updateDrawing);
   const deleteDrawing = usePlayStore((state) => state.deleteDrawing);
+  const selectStep = usePlayStore((state) => state.selectStep);
+  const addStep = usePlayStore((state) => state.addStep);
+  const duplicateStep = usePlayStore((state) => state.duplicateStep);
+  const deleteStep = usePlayStore((state) => state.deleteStep);
+  const moveStep = usePlayStore((state) => state.moveStep);
+  const updateStepDetails = usePlayStore((state) => state.updateStepDetails);
   const undo = usePlayStore((state) => state.undo);
   const redo = usePlayStore((state) => state.redo);
 
@@ -62,6 +72,9 @@ export function AppShell() {
   const setPersistenceNotice = useBoardUiStore((state) => state.setPersistenceNotice);
 
   const activeStep = play.steps.find((step) => step.id === activeStepId) ?? play.steps[0];
+  const activeStepIndex = Math.max(0, play.steps.findIndex((step) => step.id === activeStepId));
+  const playback = usePlaybackController(play.steps, activeStepIndex, selectStep);
+  const displayedStep = playback.frame ?? activeStep;
   const selectedPlayer = play.players.find((player) => player.id === selectedPlayerId) ?? null;
   const selectedDrawing =
     activeStep?.drawings.find((drawing) => drawing.id === selectedDrawingId) ?? null;
@@ -108,38 +121,62 @@ export function AppShell() {
       if (isEditableTarget(event.target)) return;
       const key = event.key.toLowerCase();
 
+      if (event.code === 'Space' && playback.state.status !== 'stopped') {
+        event.preventDefault();
+        playback.togglePlayPause();
+        return;
+      }
       if (event.code === 'Space') {
         event.preventDefault();
         setIsSpacePanning(true);
         return;
       }
-      if ((event.ctrlKey || event.metaKey) && key === 'z' && event.shiftKey && canRedo) {
+      if (!playback.isPlaying && (event.ctrlKey || event.metaKey) && key === 'z' && event.shiftKey && canRedo) {
         event.preventDefault();
         redo();
         return;
       }
-      if ((event.ctrlKey || event.metaKey) && key === 'z' && !event.shiftKey && canUndo) {
+      if (!playback.isPlaying && (event.ctrlKey || event.metaKey) && key === 'z' && !event.shiftKey && canUndo) {
         event.preventDefault();
         undo();
         return;
       }
-      if ((event.ctrlKey || event.metaKey) && key === 'y' && canRedo) {
+      if (!playback.isPlaying && (event.ctrlKey || event.metaKey) && key === 'y' && canRedo) {
         event.preventDefault();
         redo();
         return;
       }
       if (event.key === 'Escape') {
+        if (playback.state.status !== 'stopped') {
+          playback.stop();
+          return;
+        }
         setCancelInteractionVersion((version) => version + 1);
         clearSelection();
         return;
       }
-      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedDrawingId) {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        playback.previous();
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        playback.next();
+        return;
+      }
+      if (event.key === 'Home') {
+        event.preventDefault();
+        playback.first();
+        return;
+      }
+      if (!playback.isPlaying && (event.key === 'Delete' || event.key === 'Backspace') && selectedDrawingId) {
         event.preventDefault();
         deleteDrawing(selectedDrawingId);
         clearSelection();
         return;
       }
-      const tool = resolveToolShortcut(event);
+      const tool = playback.isPlaying ? null : resolveToolShortcut(event);
       if (tool) {
         event.preventDefault();
         setActiveTool(tool);
@@ -166,6 +203,7 @@ export function AppShell() {
     selectedDrawingId,
     setActiveTool,
     undo,
+    playback,
   ]);
 
   const changeDrawingStyle = (patch: Partial<DrawingStyle>) => {
@@ -231,6 +269,7 @@ export function AppShell() {
         fieldView={fieldView}
         canUndo={canUndo}
         canRedo={canRedo}
+        editingDisabled={playback.isPlaying}
         onToolChange={setActiveTool}
         onFieldViewChange={setFieldView}
         onUndo={undo}
@@ -251,10 +290,26 @@ export function AppShell() {
               <p className="field-direction">{UI_TEXT.field.direction[fieldView]}</p>
             </div>
           </div>
+          <PlaybackControls
+            status={playback.state.status}
+            speed={playback.speed}
+            loop={playback.loop}
+            currentIndex={playback.state.status === 'stopped' ? activeStepIndex : playback.state.currentStepIndex}
+            stepCount={play.steps.length}
+            onPlayFromBeginning={playback.playFromBeginning}
+            onPlayFromCurrent={playback.playFromCurrent}
+            onTogglePlayPause={playback.togglePlayPause}
+            onStop={playback.stop}
+            onPrevious={playback.previous}
+            onNext={playback.next}
+            onFirst={playback.first}
+            onLoopChange={playback.setLoop}
+            onSpeedChange={playback.setSpeed}
+          />
           <FieldStage
             view={fieldView}
             players={play.players}
-            step={activeStep}
+            step={displayedStep}
             activeTool={activeTool}
             drawingStyle={drawingStyle}
             camera={camera}
@@ -262,6 +317,7 @@ export function AppShell() {
             selectedDrawingId={selectedDrawingId}
             isSpacePanning={isSpacePanning}
             cancelInteractionVersion={cancelInteractionVersion}
+            editingDisabled={playback.isPlaying}
             onSelectPlayer={selectPlayer}
             onSelectDrawing={selectDrawing}
             onClearSelection={clearSelection}
@@ -275,7 +331,7 @@ export function AppShell() {
         </section>
 
         <aside className="sidebar">
-          {selectedPlayer ? (
+          {selectedPlayer && !playback.isPlaying ? (
             <PlayerInspector
               key={`${selectedPlayer.id}:${selectedPlayer.name}:${selectedPlayer.number}:${selectedPlayer.positionLabel}`}
               player={selectedPlayer}
@@ -285,7 +341,7 @@ export function AppShell() {
               onClearBallCarrier={clearBallCarrier}
             />
           ) : null}
-          {selectedDrawing || pendingTextPosition ? (
+          {(selectedDrawing || pendingTextPosition) && !playback.isPlaying ? (
             <DrawingInspector
               key={selectedDrawing?.type === 'text'
                 ? `${selectedDrawing.id}:${selectedDrawing.text}`
@@ -299,26 +355,36 @@ export function AppShell() {
               onDelete={removeSelectedDrawing}
             />
           ) : null}
-          <section className="steps-panel" aria-labelledby="steps-title">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">{UI_TEXT.steps.sequence}</p>
-                <h2 id="steps-title">{UI_TEXT.steps.heading}</h2>
-              </div>
-              <button type="button" disabled aria-label={UI_TEXT.steps.addAriaLabel}>+</button>
-            </div>
-            <ol className="step-list">
-              {play.steps.map((step, index) => (
-                <li key={step.id} className="step-card step-card-active">
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <strong>{step.name}</strong>
-                    <small>{UI_TEXT.steps.duration(step.transitionDurationMs)}</small>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+          {activeStep ? (
+            <StepInspector
+              key={`${activeStep.id}:${activeStep.name}:${activeStep.description}:${activeStep.transitionDurationMs}`}
+              step={activeStep}
+              disabled={playback.isPlaying}
+              onCommit={updateStepDetails}
+            />
+          ) : null}
+          <StepPanel
+            steps={play.steps}
+            activeStepId={activeStepId}
+            disabled={playback.isPlaying}
+            onSelect={(stepId) => {
+              clearSelection();
+              selectStep(stepId);
+            }}
+            onAdd={() => {
+              clearSelection();
+              addStep();
+            }}
+            onDuplicate={() => {
+              clearSelection();
+              duplicateStep();
+            }}
+            onDelete={() => {
+              clearSelection();
+              deleteStep();
+            }}
+            onMove={moveStep}
+          />
         </aside>
       </main>
     </div>

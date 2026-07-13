@@ -21,6 +21,7 @@ interface BoardToolbarProps {
   fieldView: FieldView;
   canUndo: boolean;
   canRedo: boolean;
+  editingDisabled?: boolean;
   onToolChange: (tool: BoardTool) => void;
   onFieldViewChange: (view: FieldView) => void;
   onUndo: () => void;
@@ -31,10 +32,12 @@ function ToolButton({
   tool,
   activeTool,
   onChange,
+  disabled = false,
 }: {
   tool: BoardTool;
   activeTool: BoardTool;
   onChange: (tool: BoardTool) => void;
+  disabled?: boolean;
 }) {
   const label = UI_TEXT.toolbar.tools[tool];
   const shortcut = tool in UI_TEXT.toolbar.shortcuts
@@ -48,6 +51,7 @@ function ToolButton({
       aria-label={title}
       aria-pressed={activeTool === tool}
       title={title}
+      disabled={disabled}
       onClick={() => onChange(tool)}
     >
       {label}
@@ -60,6 +64,7 @@ export function BoardToolbar({
   fieldView,
   canUndo,
   canRedo,
+  editingDisabled = false,
   onToolChange,
   onFieldViewChange,
   onUndo,
@@ -69,21 +74,21 @@ export function BoardToolbar({
     <nav className="toolbar" aria-label={UI_TEXT.toolbar.ariaLabel}>
       <span className="tool-group">
         {PRIMARY_TOOLS.map((tool) => (
-          <ToolButton key={tool} tool={tool} activeTool={activeTool} onChange={onToolChange} />
+          <ToolButton key={tool} tool={tool} activeTool={activeTool} onChange={onToolChange} disabled={editingDisabled} />
         ))}
       </span>
       <span className="toolbar-divider" aria-hidden="true" />
       <span className="tool-group drawing-tool-group" aria-label={UI_TEXT.toolbar.drawingGroup}>
         {DRAWING_TOOLS.map((tool) => (
-          <ToolButton key={tool} tool={tool} activeTool={activeTool} onChange={onToolChange} />
+          <ToolButton key={tool} tool={tool} activeTool={activeTool} onChange={onToolChange} disabled={editingDisabled} />
         ))}
       </span>
       <span className="toolbar-divider" aria-hidden="true" />
       <span className="tool-group">
-        <button type="button" disabled={!canUndo} title="Ctrl+Z" onClick={onUndo}>
+        <button type="button" disabled={editingDisabled || !canUndo} title="Ctrl+Z" onClick={onUndo}>
           {UI_TEXT.toolbar.undo}
         </button>
-        <button type="button" disabled={!canRedo} title="Ctrl+Shift+Z / Ctrl+Y" onClick={onRedo}>
+        <button type="button" disabled={editingDisabled || !canRedo} title="Ctrl+Shift+Z / Ctrl+Y" onClick={onRedo}>
           {UI_TEXT.toolbar.redo}
         </button>
       </span>

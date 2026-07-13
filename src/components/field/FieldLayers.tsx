@@ -17,6 +17,7 @@ interface FieldLayersProps {
   selectedDrawing: DrawingObject | null;
   preview: DrawingObject | null;
   isSpacePanning: boolean;
+  editingDisabled: boolean;
   onSelectPlayer: (playerId: string) => void;
   onSelectDrawing: (drawingId: string) => void;
   onMovePlayer: (playerId: string, position: NormalizedPoint) => void;
@@ -36,6 +37,7 @@ export function FieldLayers({
   selectedDrawing,
   preview,
   isSpacePanning,
+  editingDisabled,
   onSelectPlayer,
   onSelectDrawing,
   onMovePlayer,
@@ -49,7 +51,7 @@ export function FieldLayers({
         drawings={step?.drawings ?? []}
         viewport={viewport}
         clipRect={clipRect}
-        selectable={activeTool === 'select' && !isSpacePanning}
+        selectable={activeTool === 'select' && !isSpacePanning && !editingDisabled}
         onSelect={onSelectDrawing}
         onChange={onUpdateDrawing}
       />
@@ -60,12 +62,12 @@ export function FieldLayers({
         clipRect={clipRect}
         activeTool={activeTool}
         selectedPlayerId={selectedPlayerId}
-        interactionDisabled={isSpacePanning || isDrawingTool(activeTool)}
+        interactionDisabled={editingDisabled || isSpacePanning || isDrawingTool(activeTool)}
         onSelectPlayer={onSelectPlayer}
         onMovePlayer={onMovePlayer}
       />
       <InteractionLayer
-        selectedDrawing={activeTool === 'select' && !isSpacePanning ? selectedDrawing : null}
+        selectedDrawing={activeTool === 'select' && !isSpacePanning && !editingDisabled ? selectedDrawing : null}
         preview={preview}
         viewport={viewport}
         clipRect={clipRect}
